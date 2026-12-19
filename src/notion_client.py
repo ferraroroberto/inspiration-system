@@ -11,9 +11,12 @@ import logging
 import os
 from typing import Any, Dict, List, Optional, Tuple
 
-import requests
+from src.safe_outbound import fetch
 
 NOTION_VERSION = "2022-06-28"
+# A 100-row page of properties is far below this; the cap only stops a runaway body.
+MAX_RESPONSE_BYTES = 64 * 1024 * 1024
+REQUEST_TIMEOUT_S = 60.0
 
 
 def load_config(config_path: str) -> Dict[str, Any]:
@@ -54,9 +57,17 @@ def query_database(db_id: str, headers: Dict[str, str]) -> List[Dict[str, Any]]:
     pages: List[Dict[str, Any]] = []
     body: Dict[str, Any] = {"page_size": 100}
     while True:
-        r = requests.post(url, headers=headers, json=body)
-        r.raise_for_status()
-        data = r.json()
+        r = fetch(
+            url,
+            method="POST",
+            headers=headers,
+            body=json.dumps(body).encode("utf-8"),
+            timeout=REQUEST_TIMEOUT_S,
+            max_body=MAX_RESPONSE_BYTES,
+        )
+        if r.status >= 400:
+            raise RuntimeError(f"Notion query failed for db {db_id[:8]}…: HTTP {r.status}")
+        data = json.loads(r.body)
         pages.extend(data.get("results", []))
         if not data.get("has_more"):
             break
