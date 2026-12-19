@@ -111,6 +111,8 @@ inspiration-system/
 │   ├── menu.py               Page registry + render_home()
 │   ├── ui_utils.py           StreamlitLogHandler + open_in_explorer
 │   ├── notion_client.py      Notion pull + field extraction
+│   ├── safe_outbound.py      Vendored SSRF-safe HTTP fetch (the Notion pull goes through it)
+│   ├── webhook_replay.py     Vendored replay guard (unused: the app has no webhook)
 │   ├── build_index.py        Notion → join → enrich → embed → persist (lib + CLI)
 │   ├── enrichment.py         Metaphor enrichment via local hub (lib + CLI)
 │   ├── sample_illustrations.py  Plan + apply the curated-samples folder (lib + CLI)
@@ -119,6 +121,9 @@ inspiration-system/
 │       ├── curated_samples.py
 │       └── rebuild_index.py
 ├── tests/                    pytest suite for pure logic + the log handler
+│   └── security/             redirect-refusal contract test for the outbound fetch
+├── scripts/                  vendored gate ratchets (run_ratchets.py, security_ratchet.py + rules)
+├── .ratchets/security.json   security baseline (empty)
 ├── config.json               DB IDs, source/dest paths, model
 ├── requirements.txt
 ├── .streamlit/config.toml    disables the module-introspecting file watcher
@@ -228,7 +233,17 @@ The suite covers:
 - `src.sample_illustrations.sanitize` / `extract_topic` — Windows-illegal-char removal, empty-fallback, visualtype-prefix stripping.
 - `src.ui_utils.StreamlitLogHandler` — formatting, tail-to-max-lines, attach/detach round-trip with a fake container.
 
-34 tests, ~1s. No Notion, no hub calls, no model downloads.
+- `src.notion_client.query_database` — cursor paging and HTTP-error handling through an injected fetch; `tests/security/` also proves the outbound fetch refuses a redirect to the cloud-metadata address.
+
+37 tests, ~2s. No Notion, no hub calls, no model downloads.
+
+### Gate
+
+```
+& .\.venv\Scripts\python.exe scripts\run_ratchets.py --tests .\.venv\Scripts\python.exe -m pytest -q
+```
+
+Runs the security ratchet, then the test suite. The ratchet (docs/security-ratchet.md) drives `ruff`, `semgrep`, `pip-audit` and `gitleaks`; `semgrep`, `pip-audit` and `gitleaks` run from `PATH`; `ruff` runs from the venv (it is in `requirements.txt`). A listed tool that is not installed reports `NOT CONFIRMED` (exit 3), never a pass. The baseline in `.ratchets/security.json` is empty: fix a new finding rather than adding it.
 
 ## Notes
 

@@ -34,6 +34,7 @@ flowchart TB
     BUILDIDX["build_index.py\njoin -> enrich -> compose -> embed -> persist (lib + CLI)"]
     SAMPLES["sample_illustrations.py\nplan/apply samples folder (lib + CLI)"]
     UIUTILS["ui_utils.py\nStreamlitLogHandler + open_in_explorer"]
+    SAFEOUT["safe_outbound.py\nvendored SSRF-safe fetch (public addresses only)"]
   end
 
   REBUILD --> BUILDIDX
@@ -46,7 +47,8 @@ flowchart TB
   BUILDIDX --> NOTIONCLIENT
   BUILDIDX --> ENRICH
   BUILDIDX --> BGE
-  NOTIONCLIENT --> NOTION
+  NOTIONCLIENT --> SAFEOUT
+  SAFEOUT --> NOTION
   ENRICH --> HUB
   SAMPLES --> FS
 
@@ -69,9 +71,15 @@ flowchart TB
   SAMPLES -->|writes| SAMPLESOUT["inspiration samples/\nflat + nested PNGs + samples_index.xlsx"]
 
   subgraph tests["tests/ — pytest suite"]
-    TESTS["test_build_index · test_enrichment ·\ntest_sample_illustrations · test_ui_utils"]
+    TESTS["test_build_index · test_enrichment ·\ntest_sample_illustrations · test_ui_utils ·\nsecurity/test_security_contract"]
+  end
+  subgraph gate["scripts/ — gate"]
+    RATCHETS["run_ratchets.py -> security_ratchet.py\nbaseline .ratchets/security.json (empty)"]
   end
   TESTS --> BUILDIDX
   TESTS --> ENRICH
   TESTS --> SAMPLES
   TESTS --> UIUTILS
+  TESTS --> NOTIONCLIENT
+  TESTS --> SAFEOUT
+  RATCHETS -->|scans| lib
