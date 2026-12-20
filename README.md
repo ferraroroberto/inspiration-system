@@ -121,7 +121,7 @@ inspiration-system/
 │       ├── curated_samples.py
 │       └── rebuild_index.py
 ├── tests/                    pytest suite for pure logic + the log handler
-│   └── security/             redirect-refusal contract test for the outbound fetch
+│   └── security/             security contract: redirect refusal tested, replay and ticket exempt with reasons
 ├── scripts/                  vendored gate ratchets (run_ratchets.py, security_ratchet.py + rules)
 ├── .ratchets/security.json   security baseline (empty)
 ├── config.json               DB IDs, source/dest paths, model
@@ -243,7 +243,7 @@ The suite covers:
 & .\.venv\Scripts\python.exe scripts\run_ratchets.py --tests .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Runs the security ratchet, then the test suite. The ratchet (docs/security-ratchet.md) drives `ruff`, `semgrep`, `pip-audit` and `gitleaks`; `semgrep`, `pip-audit` and `gitleaks` run from `PATH`; `ruff` runs from the venv (it is in `requirements.txt`). A listed tool that is not installed reports `NOT CONFIRMED` (exit 3), never a pass. The baseline in `.ratchets/security.json` is empty: fix a new finding rather than adding it.
+Runs the security ratchet, then the test suite. The ratchet (docs/security-ratchet.md) drives `ruff`, `semgrep`, `pip-audit` and `gitleaks`; `semgrep`, `pip-audit` and `gitleaks` run from `PATH`; `ruff` runs from the venv (it is in `requirements.txt`). A listed tool that is not installed reports `NOT CONFIRMED` (exit 3), never a pass. The baseline in `.ratchets/security.json` is empty: fix a new finding rather than adding it. The security contract test (`tests/security/test_security_contract.py`) must stay filled: `require_contract = true` in `.fleet.toml` makes an unfilled one fail the gate.
 
 ## Notes
 
