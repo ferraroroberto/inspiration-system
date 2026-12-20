@@ -3,11 +3,13 @@
 Contract: docs/security-ratchet.md ("Safe remote control"); the checks: tests/security/_security_contract.py.
 
 This app's one outbound fetch is the Notion query in `src.notion_client`, which goes through
-`src.safe_outbound.fetch`. It has no webhook route and no WebSocket, so the replay and
-socket-ticket controls do not apply and have no test here.
+`src.safe_outbound.fetch`, so the redirect control is exercised below.
 """
 
 from __future__ import annotations
+
+# security-contract-exempt: replay: the app is a local Streamlit UI with no webhook route, so no signed delivery arrives to replay
+# security-contract-exempt: ticket: the app opens no WebSocket of its own and mints no one-time ticket or link
 
 import json
 from typing import Any
