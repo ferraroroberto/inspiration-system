@@ -1,6 +1,6 @@
 """Remote-control security contract for this app.
 
-Contract: docs/security-ratchet.md ("Safe remote control"); the checks: tests/security/_security_contract.py.
+Contract: docs/security-ratchet.md ("Safe remote control"); the checks: tests/api/security/_security_contract.py.
 
 This app's one outbound fetch is the Notion query in `src.notion_client`, which goes through
 `src.safe_outbound.fetch`, so the redirect control is exercised below.
