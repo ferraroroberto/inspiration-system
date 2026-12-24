@@ -233,7 +233,7 @@ The suite covers:
 - `src.sample_illustrations.sanitize` / `extract_topic` — Windows-illegal-char removal, empty-fallback, visualtype-prefix stripping.
 - `src.ui_utils.StreamlitLogHandler` — formatting, tail-to-max-lines, attach/detach round-trip with a fake container.
 
-- `src.notion_client.query_database` — cursor paging and HTTP-error handling through an injected fetch; `tests/security/` also proves the outbound fetch refuses a redirect to the cloud-metadata address.
+- `src.notion_client.query_database` — cursor paging and HTTP-error handling through an injected fetch; `tests/api/security/` also proves the outbound fetch refuses a redirect to the cloud-metadata address.
 
 37 tests, ~2s. No Notion, no hub calls, no model downloads.
 
@@ -243,7 +243,7 @@ The suite covers:
 & .\.venv\Scripts\python.exe scripts\run_ratchets.py --tests .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Runs the security ratchet, then the test suite. The ratchet (docs/security-ratchet.md) drives `ruff`, `semgrep`, `pip-audit` and `gitleaks`; `semgrep`, `pip-audit` and `gitleaks` run from `PATH`; `ruff` runs from the venv (it is in `requirements.txt`). A listed tool that is not installed reports `NOT CONFIRMED` (exit 3), never a pass. The baseline in `.ratchets/security.json` is empty: fix a new finding rather than adding it. The security contract test (`tests/security/test_security_contract.py`) must stay filled: `require_contract = true` in `.fleet.toml` makes an unfilled one fail the gate.
+Runs the security ratchet, then the test suite. The ratchet (docs/security-ratchet.md) drives `ruff`, `semgrep`, `pip-audit` and `gitleaks`; `semgrep`, `pip-audit` and `gitleaks` run from `PATH`; `ruff` runs from the venv (it is in `requirements.txt`). A listed tool that is not installed reports `NOT CONFIRMED` (exit 3), never a pass. The baseline in `.ratchets/security.json` is empty: fix a new finding rather than adding it. The security contract test (`tests/api/security/test_security_contract.py`) must stay filled: `require_contract = true` in `.fleet.toml` makes an unfilled one fail the gate.
 
 ## Notes
 
