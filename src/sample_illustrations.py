@@ -32,6 +32,7 @@ from src.notion_client import (
     fetch_notion_maps,
     load_config,
 )
+from src.safe_files.safe_export import safe_frame
 
 load_dotenv()
 
@@ -179,7 +180,7 @@ def apply_samples(
 
     xls_output.parent.mkdir(parents=True, exist_ok=True)
     df = pd.DataFrame(plan.rows)
-    df.to_excel(xls_output, index=False, engine="openpyxl")
+    safe_frame(df).to_excel(xls_output, index=False, engine="openpyxl")
 
     logger.info(f"✅ Copied {copied} illustration(s); wrote XLS: {xls_output} ({len(df)} rows)")
     return {
